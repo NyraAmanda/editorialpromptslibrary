@@ -203,7 +203,8 @@ h1 {
   display:block;
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain;
+  background:#f5eff8;
 }
 .image-state {
   position:absolute;
@@ -1347,6 +1348,14 @@ async function loadImageWithRetry(task) {
 
       if (!taskIsCurrent(task)) return;
 
+      // Preserve the original photo proportions in full editorial cards.
+      // Filmstrip and category thumbnails keep a uniform frame, without cropping.
+      const card = task.preview.parentElement;
+      if (card?.classList.contains("card") &&
+          !card.classList.contains("compact-card") &&
+          loadedImage.naturalWidth > 0 && loadedImage.naturalHeight > 0) {
+        task.preview.style.aspectRatio = loadedImage.naturalWidth + " / " + loadedImage.naturalHeight;
+      }
       task.img.src = loadedImage.src;
       task.img.hidden = false;
       task.state.hidden = true;
