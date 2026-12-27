@@ -357,6 +357,63 @@ footer {
   .series-section {padding:25px 4% 35px}
   .category-button {padding:11px 13px}
 }
+/* Editorial discovery: compact, touch-friendly filmstrips */
+.discovery {max-width:1450px;margin:0 auto;padding:5px 4% 50px}
+#seasonal-content {max-width:1450px;margin:22px auto 0;padding:0 4%}
+#seasonal-content .discovery-spotlight {margin:0}
+.discovery-home header {padding:18px 5% 24px}
+.discovery-home .hero {margin:20px auto 0}
+.discovery-home .hero h1 {font-size:clamp(38px,6vw,66px);margin:12px 0;line-height:1}
+.discovery-home .hero h1 br {display:none}
+.discovery-home .hero h1 br::after {content:" "}
+.discovery-home .hero p {margin:10px auto 0;line-height:1.45;font-size:12px}
+.discovery-home .toolbar {padding-top:24px;padding-bottom:12px}
+.discovery-home .toolbar h2 {font-size:clamp(30px,4vw,44px)}
+@media(max-width:480px) {
+  #seasonal-content {margin-top:12px}
+  .discovery-home .hero h1 {font-size:36px}
+  .discovery-home .hero .eyebrow {font-size:9px}
+}
+
+.discovery-heading {font-size:clamp(32px,4vw,49px);margin:25px 0 5px}
+.discovery-caption {font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 18px}
+.discovery-spotlight {padding:22px 20px 8px;margin:0 0 32px;background:linear-gradient(120deg,#33243e,#523b5a);color:#fff}
+.discovery-spotlight .discovery-heading {margin:0 0 4px;color:#fff}
+.discovery-spotlight .discovery-caption {color:#eee0f4}
+.discovery-row {margin:0 0 27px;min-width:0}
+.discovery-row-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 10px;flex-wrap:wrap}
+.discovery-row-title {font-family:"DM Sans",Arial,sans-serif;font-size:14px;font-weight:700;margin:0}
+.discovery-controls {display:flex;align-items:center;gap:6px;flex-shrink:0}
+.discovery-arrow {border:1px solid #cbb5d9;background:white;color:var(--purple);width:34px;height:34px;font-size:18px;line-height:1}
+.discovery-arrow:focus-visible,.discovery-more:focus-visible,.compact-card summary:focus-visible,.discovery-strip:focus-visible {outline:2px solid #a779ca;outline-offset:3px}
+.discovery-more {background:transparent;border:0;text-decoration:underline;color:inherit;font-size:11px;font-weight:600;padding:7px}
+.discovery-strip {display:flex;gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:2px 1px 13px;scrollbar-width:thin;scrollbar-color:#bca2cd transparent;min-width:0}
+.discovery-strip .compact-card {flex:0 0 clamp(168px,17vw,234px);scroll-snap-align:start;align-self:flex-start;color:var(--purple);box-shadow:0 5px 18px rgba(90,50,115,.09)}
+.compact-card .preview {aspect-ratio:4/5}
+.compact-card .card-body {padding:12px}
+.compact-card h3 {font-size:22px;margin:6px 0 9px}
+.compact-card .number {font-size:9px;letter-spacing:.35px}
+.compact-card .video-badge {font-size:9px;padding:4px 7px;margin:2px 0 8px}
+.compact-card details {border-top:1px solid var(--border);margin-top:5px}
+.compact-card summary {cursor:pointer;font-size:11px;font-weight:700;padding:10px 0 3px;color:var(--purple)}
+.compact-card .prompt {max-height:180px}
+.compact-card .copy-button {letter-spacing:.4px;padding:12px 7px}
+.discovery-spotlight .discovery-row {margin-bottom:10px}
+.discovery-category-card {flex:0 0 clamp(145px,15vw,202px);scroll-snap-align:start;background:white;color:var(--purple);border:1px solid var(--border);padding:0;text-align:left}
+.discovery-category-card .preview {aspect-ratio:4/3}
+.discovery-category-card .category-caption {display:block;padding:11px;font-size:12px;font-weight:700}
+.discovery-category-card .category-caption small {display:block;margin-top:4px;color:var(--muted);font-weight:400}
+.discovery-category-card:focus-visible {outline:2px solid #a779ca;outline-offset:2px}
+@media(max-width:480px) {.discovery-category-card {flex-basis:42vw}}
+@media(max-width:480px) {
+  .discovery {padding:0 4% 30px}
+  .discovery-spotlight {padding:17px 10px 4px}
+  .discovery-strip {gap:10px}
+  .discovery-strip .compact-card {flex-basis:clamp(145px,43vw,190px)}
+  .discovery-row-head {gap:5px}
+  .discovery-row-title {font-size:13px}
+}
+@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
 </style>
 </head>
 
@@ -373,7 +430,7 @@ LOG OUT →
 
 <div class="hero">
 <div class="eyebrow">THE PRIVATE EDITORIAL ARCHIVE</div>
-<h1>Editorial<br>Prompt Library</h1>
+<h1>Editorial <br>Prompt Library</h1>
 <p>
 Welcome to your creative world.<br>
 Explore every editorial and copy your next prompt.
@@ -382,12 +439,13 @@ Explore every editorial and copy your next prompt.
 </header>
 
 <main>
+<div id="seasonal-content" hidden></div>
 <section class="toolbar">
 <div class="eyebrow">YOUR CREATIVE ARCHIVE</div>
 <h2>Find Your Inspiration</h2>
 <p>
-Unter ✦ Neu hinzugefügt findest du die aktuellsten Editorials zuerst.
-Wähle eine andere Collection und anschließend dein Thema.
+Entdecke aktuelle saisonale Highlights und neue Editorials nach Kategorie.
+Wische seitlich durch die Bildreihen oder wähle eine andere Collection und anschließend dein Thema.
 Oder entdecke alle Editorials mit Videoprompt unter
 🎬 Video Prompts.
 </p>
@@ -488,7 +546,8 @@ const COLLECTIONS = {
       "Seasonal",
       "Specials",
       "Edgy & Bold",
-      "Seedream 5.5"
+      "Seedream 5.5",
+      "Sensual Editorials"
     ]
   },
   male: {
@@ -600,6 +659,9 @@ const CATEGORY_NAMES = {
     ],
     "Seedream 5.5": [
       "Seedream 5.5 – Summer Editorials"
+    ],
+    "Sensual Editorials": [
+      "Seedream 5.5 – Sensual Editorials"
     ]
   },
   male: {
@@ -678,6 +740,7 @@ const privateApp = document.getElementById("private-app");
 const authStatus = document.getElementById("auth-status");
 const status = document.getElementById("status");
 const content = document.getElementById("library-content");
+const seasonalContent = document.getElementById("seasonal-content");
 const search = document.getElementById("search");
 
 const collectionButtons =
@@ -1124,7 +1187,7 @@ function applyFilters() {
       '“ – alle Collections werden durchsucht.';
 
   } else if (selectedCollection === "latest") {
-    activeFilter.textContent = "✦ Neu hinzugefügt – die neuesten Editorials zuerst.";
+    activeFilter.textContent = "✦ Neu hinzugefügt · Saisonale Highlights und neue Editorials nach Kategorie.";
 
   } else if (selectedCollection === "video") {
     activeFilter.textContent =
@@ -1391,9 +1454,9 @@ function createCopyButton(text,label,isVideo = false) {
 
 /* EDITORIAL-KARTEN */
 
-function createCard(item,index) {
+function createCard(item,index,compact = false) {
   const card = document.createElement("article");
-  card.className = "card";
+  card.className = "card" + (compact ? " compact-card" : "");
 
   const preview = document.createElement("div");
   preview.className = "preview";
@@ -1468,6 +1531,16 @@ function createCard(item,index) {
     body.appendChild(badge);
   }
 
+  let promptTarget = body;
+  if (compact) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Prompt anzeigen";
+    details.appendChild(summary);
+    body.appendChild(details);
+    promptTarget = details;
+  }
+
   // Bisheriger Bildprompt.
   const imageLabel = document.createElement("div");
   imageLabel.className = "prompt-label";
@@ -1482,7 +1555,7 @@ function createCard(item,index) {
     "COPY IMAGE PROMPT →"
   );
 
-  body.append(
+  promptTarget.append(
     imageLabel,
     prompt,
     imageCopy
@@ -1522,12 +1595,188 @@ function createCard(item,index) {
       videoCopy
     );
 
-    body.appendChild(videoSection);
+    promptTarget.appendChild(videoSection);
   }
 
   card.append(preview,body);
 
   return card;
+}
+
+/* STARTSEITE: saisonaler Fokus und Neuigkeiten nach Kategorie */
+const NYE_SERIES = new Set(
+  ["New Year's Eve","New Year's Eve – Couple","New Year's Eve – Besties"].map(normalize)
+);
+
+function isNewYearSeason(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Europe/Zurich",month:"numeric",day:"numeric"
+  }).formatToParts(now);
+  const month = Number(parts.find(part => part.type === "month").value);
+  const day = Number(parts.find(part => part.type === "day").value);
+  return month === 12 && day >= 20 || month === 1 && day <= 7;
+}
+
+function discoveryGroups(items,now = new Date()) {
+  const seasonal = isNewYearSeason(now)
+    ? items.filter(item => NYE_SERIES.has(normalize(item.series)))
+    : [];
+  const featured = new Set(seasonal.map(item => item.id));
+  const recent = items.filter(item => addedAt(item) !== null)
+    .sort((a,b) => addedAt(b) - addedAt(a) || String(b.id).localeCompare(String(a.id)));
+  const groups = new Map();
+  recent.filter(item => !featured.has(item.id)).forEach(item => {
+    const category = item._category;
+    const key = category ? category.collection + "|" + category.mood : "other";
+    if (!groups.has(key)) groups.set(key,{category,items:[]});
+    groups.get(key).items.push(item);
+  });
+  return {seasonal,groups:[...groups.values()],recentCount:recent.length};
+}
+
+function openDiscoveryCategory(category) {
+  selectedCollection = category.collection;
+  selectedMood = category.mood;
+  search.value = "";
+  renderCategoryButtons();
+  applyFilters();
+  activeFilter.scrollIntoView({block:"start"});
+}
+
+function createCategoryTile(entry) {
+  const {item,collection,mood,count} = entry;
+  const tile = document.createElement("button");
+  tile.type = "button";
+  tile.className = "discovery-category-card";
+  const label = document.createElement("span");
+  label.className = "category-caption";
+  label.textContent = mood;
+  const countLabel = document.createElement("small");
+  countLabel.textContent = count + " Editorials";
+  label.appendChild(countLabel);
+  // Reuse the existing protected image loader, without showing prompt content.
+  const preview = createCard(item,1,true).querySelector(".preview");
+  tile.append(preview,label);
+  tile.addEventListener("click",() => openDiscoveryCategory({collection,mood}));
+  return tile;
+}
+
+function makeDiscoveryRow(parent,label,items,category = null,categoryTiles = false) {
+  const section = document.createElement("section");
+  section.className = "discovery-row";
+  const head = document.createElement("div");
+  head.className = "discovery-row-head";
+  const heading = document.createElement("h3");
+  heading.className = "discovery-row-title";
+  heading.textContent = label + " · " + items.length + (categoryTiles ? " Kategorien" : "");
+  const controls = document.createElement("div");
+  controls.className = "discovery-controls";
+  const strip = document.createElement("div");
+  strip.className = "discovery-strip";
+  strip.setAttribute("role","region");
+  strip.setAttribute("aria-label",label);
+  strip.tabIndex = 0;
+  if (category) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "discovery-more";
+    more.textContent = "Alle ansehen";
+    more.addEventListener("click",() => openDiscoveryCategory(category));
+    controls.appendChild(more);
+  }
+  const arrows = [-1,1].map(direction => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "discovery-arrow";
+    button.textContent = direction < 0 ? "‹" : "›";
+    button.setAttribute("aria-label",label + (direction < 0 ? " zurück" : " weiter"));
+    button.addEventListener("click",() => {
+      strip.scrollBy({left:direction * Math.max(150,strip.clientWidth * .8),
+        behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    });
+    controls.appendChild(button);
+    return button;
+  });
+  function updateArrows() {
+    arrows[0].disabled = strip.scrollLeft <= 1;
+    arrows[1].disabled = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 1;
+  }
+  strip.addEventListener("scroll",updateArrows,{passive:true});
+  items.forEach((item,index) => strip.appendChild(
+    categoryTiles ? createCategoryTile(item) : createCard(item,index + 1,true)
+  ));
+  head.append(heading,controls);
+  section.append(head,strip);
+  parent.appendChild(section);
+  requestAnimationFrame(updateArrows);
+  // Flex width can change when a phone rotates or a window is resized.
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(updateArrows);
+    observer.observe(strip);
+    discoveryResizeObservers.push(observer);
+  }
+}
+
+const discoveryResizeObservers = [];
+
+function renderDiscovery() {
+  const {seasonal,groups,recentCount} = discoveryGroups(allItems);
+  const home = document.createElement("div");
+  home.className = "discovery";
+  content.appendChild(home);
+  if (seasonal.length) {
+    const spotlight = document.createElement("section");
+    spotlight.className = "discovery-spotlight";
+    const eyebrow = document.createElement("div");
+    eyebrow.className = "eyebrow";
+    eyebrow.textContent = "✦ SEASONAL SPOTLIGHT";
+    const title = document.createElement("h2");
+    title.className = "discovery-heading";
+    title.textContent = "Silvester · New Year's Eve";
+    const caption = document.createElement("p");
+    caption.className = "discovery-caption";
+    caption.textContent = "Party Editorials für Solo, Couples & Besties. Seitlich wischen und deinen Lieblingslook entdecken.";
+    spotlight.append(eyebrow,title,caption);
+    seasonalContent.hidden = false;
+    seasonalContent.appendChild(spotlight);
+    makeDiscoveryRow(spotlight,"New Year's Eve",seasonal);
+  }
+  const title = document.createElement("h2");
+  title.className = "discovery-heading";
+  title.textContent = "✦ Neu hinzugefügt";
+  const caption = document.createElement("p");
+  caption.className = "discovery-caption";
+  caption.textContent = recentCount + " neu hinzugefügte Editorials · Nach Kategorie sortiert. Seitlich wischen oder die Pfeile nutzen.";
+  home.append(title,caption);
+  groups.forEach(({category,items}) => {
+    const label = category
+      ? COLLECTIONS[category.collection].label + " · " + category.mood
+      : "Weitere Editorials";
+    makeDiscoveryRow(home,label,items,category);
+  });
+  const categoriesTitle = document.createElement("h2");
+  categoriesTitle.className = "discovery-heading";
+  categoriesTitle.textContent = "Alle Kategorien entdecken";
+  const categoriesCaption = document.createElement("p");
+  categoriesCaption.className = "discovery-caption";
+  categoriesCaption.textContent = "Wähle eine Kategorie und entdecke auch die älteren Editorials.";
+  home.append(categoriesTitle,categoriesCaption);
+  Object.entries(COLLECTIONS).forEach(([collection,config]) => {
+    if (!config.moods.length) return;
+    const tiles = config.moods.map(mood => {
+      const items = allItems.filter(item =>
+        item._category?.collection === collection && item._category?.mood === mood
+      );
+      if (!items.length) return null;
+      const item = items.filter(item => item.image_path).sort((a,b) =>
+        (addedAt(b) ?? 0) - (addedAt(a) ?? 0)
+      )[0] || items[0];
+      return {collection,mood,count:items.length,item};
+    }).filter(Boolean);
+    if (tiles.length) makeDiscoveryRow(home,config.label,tiles,null,true);
+  });
+  visibleCount = filteredItems.length;
+  loadMoreArea.hidden = true;
 }
 
 /* SERIEN ANZEIGEN */
@@ -1629,7 +1878,13 @@ function resetAndRender() {
   }
 
   imageQueue.length = 0;
+  discoveryResizeObservers.forEach(observer => observer.disconnect());
+  discoveryResizeObservers.length = 0;
   content.replaceChildren();
+  seasonalContent.replaceChildren();
+  seasonalContent.hidden = true;
+  const isDiscovery = selectedCollection === "latest" && !normalize(search.value);
+  privateApp.classList.toggle("discovery-home",isDiscovery);
 
   setupImageObserver();
   visibleCount = 0;
@@ -1657,7 +1912,11 @@ function resetAndRender() {
   }
 
   status.hidden = true;
-  showNextPage();
+  if (selectedCollection === "latest" && !normalize(search.value)) {
+    renderDiscovery();
+  } else {
+    showNextPage();
+  }
 }
 
 /* BUTTONS UND EREIGNISSE */
