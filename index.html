@@ -884,9 +884,16 @@ footer p {
 
 /* SUPABASE */
 
+// Keep recovery and invitation flows separate from normal session restoration.
+const initialAuthURL = new URL(window.location.href);
+const initialAuthHash = new URLSearchParams(initialAuthURL.hash.replace(/^#/, ""));
+const initialAuthCallback = ["type","code","access_token","refresh_token","error","error_description"].some(key => initialAuthURL.searchParams.has(key) || initialAuthHash.has(key));
+let recoveryInProgress = false;
+
 const supabaseClient = window.supabase.createClient(
   "https://pcakhkkvpmcmimybjlav.supabase.co",
-  "sb_publishable_KetG0flqlo11oTV9dv51vw_rbmFZZky"
+  "sb_publishable_KetG0flqlo11oTV9dv51vw_rbmFZZky",
+  { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } }
 );
 
 const SITE_URL =
@@ -1358,6 +1365,7 @@ function openPasswordSetup() {
 
 supabaseClient.auth.onAuthStateChange((event) => {
   if (event === "PASSWORD_RECOVERY") {
+    recoveryInProgress = true;
     showMode("reset");
     document.getElementById("login").scrollIntoView();
   }
@@ -1393,6 +1401,25 @@ async function checkRecoveryLink() {
         "Der Link konnte noch nicht bestätigt werden. Bitte lade die Seite erneut.";
     }
     return;
+  }
+
+  if (!initialAuthCallback && !recoveryInProgress) {
+    try {
+      const {data,error} = await supabaseClient.auth.getSession();
+      if (!error && data?.session && !recoveryInProgress) {
+        // Never use locally stored session data as proof of identity.
+        const verified = await supabaseClient.auth.getUser();
+        if (!verified.error && verified.data?.user && !recoveryInProgress) {
+          window.location.replace("galerie.html");
+          return;
+        }
+        if (verified.error && ![401,403].includes(verified.error.status) && verified.error.name !== "AuthSessionMissingError") {
+          loginMessage.textContent = "Deine bestehende Anmeldung konnte gerade nicht überprüft werden. Bitte lade die Seite erneut.";
+        }
+      }
+    } catch(error) {
+      loginMessage.textContent = "Deine Anmeldung konnte gerade nicht überprüft werden. Bitte lade die Seite erneut.";
+    }
   }
 
   if (window.location.hash === "#login") {

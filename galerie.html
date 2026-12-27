@@ -864,6 +864,19 @@ function withTimeout(promise,milliseconds,message) {
 
 /* ANMELDUNG */
 
+function isMissingAuthSession(error) {
+  return error?.name === "AuthSessionMissingError" ||
+    ["session_not_found","refresh_token_not_found","refresh_token_already_used","bad_jwt","user_not_found","user_banned"].includes(error?.code) ||
+    [401,403].includes(error?.status);
+}
+
+function isTemporaryAuthError(error) {
+  return error?.name === "AuthRetryableFetchError" ||
+    error?.name === "TypeError" ||
+    error?.status === 0 || error?.status === 429 ||
+    (typeof error?.status === "number" && error.status >= 500);
+}
+
 async function verifyAccess() {
   if (!window.supabase) {
     authStatus.textContent =
@@ -873,13 +886,27 @@ async function verifyAccess() {
 
   client = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_KEY
+    SUPABASE_KEY,
+    { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } }
   );
 
   try {
-    const {data,error} = await client.auth.getUser();
+    // getUser checks with the Auth server. No private content is displayed
+    // while that check is unresolved.
+    let verified = await client.auth.getUser();
 
-    if (error || !data.user) {
+    if (verified.error && isTemporaryAuthError(verified.error)) {
+      await wait(800);
+      verified = await client.auth.getUser();
+    }
+    if (verified.error) {
+      if (isMissingAuthSession(verified.error)) {
+        redirectToLogin();
+        return;
+      }
+      throw verified.error;
+    }
+    if (!verified.data?.user) {
       redirectToLogin();
       return;
     }
@@ -893,7 +920,7 @@ async function verifyAccess() {
     console.error(error);
     authStatus.hidden = false;
     authStatus.textContent =
-      "Verbindung fehlgeschlagen. Bitte Seite neu laden.";
+      "Die Anmeldung konnte gerade nicht überprüft werden. Bitte lade die Seite neu. Deine bestehende Sitzung wird nicht absichtlich beendet.";
   }
 }
 
