@@ -386,7 +386,8 @@ Explore every editorial and copy your next prompt.
 <div class="eyebrow">YOUR CREATIVE ARCHIVE</div>
 <h2>Find Your Inspiration</h2>
 <p>
-Wähle deine Collection und anschließend dein Thema.
+Unter ✦ Neu hinzugefügt findest du die aktuellsten Editorials zuerst.
+Wähle eine andere Collection und anschließend dein Thema.
 Oder entdecke alle Editorials mit Videoprompt unter
 🎬 Video Prompts.
 </p>
@@ -470,6 +471,10 @@ const IMAGE_TIMEOUT_MS = 12000;
 */
 
 const COLLECTIONS = {
+  latest: {
+    label:"✦ Neu hinzugefügt",
+    moods:[]
+  },
   all: {
     label:"Alle Editorials",
     moods:[]
@@ -690,7 +695,7 @@ let allItems = [];
 let filteredItems = [];
 let visibleCount = 0;
 
-let selectedCollection = "all";
+let selectedCollection = "latest";
 let selectedMood = "all";
 
 let imageObserver = null;
@@ -909,7 +914,7 @@ async function loadLibrary() {
       const {data,error} = await client
         .from("editorial_items")
         .select(
-          "id,series,title,image_path,prompt,video_prompt,sort_order"
+          "id,series,title,image_path,prompt,video_prompt,sort_order,new_since"
         )
         .order("series",{ascending:true})
         .order("sort_order",{ascending:true})
@@ -930,6 +935,9 @@ async function loadLibrary() {
       _category:classifyItem(item)
     }));
 
+    if (selectedCollection === "latest" && !allItems.some(item => addedAt(item) !== null)) {
+      selectedCollection = "all";
+    }
     renderCategoryButtons();
     applyFilters();
 
@@ -977,6 +985,7 @@ function renderCategoryButtons() {
 
   if (
     selectedCollection === "all" ||
+    selectedCollection === "latest" ||
     selectedCollection === "video"
   ) {
     subcategoryPanel.hidden = true;
@@ -1014,6 +1023,11 @@ function renderCategoryButtons() {
 
 /* SUCHE UND FILTER */
 
+function addedAt(item) {
+  const date = Date.parse(item.new_since || "");
+  return Number.isFinite(date) ? date : null;
+}
+
 function applyFilters() {
   const query = normalize(search.value);
 
@@ -1027,6 +1041,10 @@ function applyFilters() {
         item._category?.collection,
         item._category?.mood
       ].some(value => normalize(value).includes(query));
+    }
+
+    if (selectedCollection === "latest") {
+      return addedAt(item) !== null;
     }
 
     // Neue übergreifende Videoprompt-Collection.
@@ -1058,6 +1076,10 @@ function applyFilters() {
     return true;
   });
 
+  if (!query && selectedCollection === "latest") {
+    filteredItems.sort((a,b) => addedAt(b) - addedAt(a) || Number(b.id) - Number(a.id));
+  }
+
   activeFilter.hidden = false;
 
   if (query) {
@@ -1065,6 +1087,9 @@ function applyFilters() {
       'Suchergebnisse für „' +
       search.value.trim() +
       '“ – alle Collections werden durchsucht.';
+
+  } else if (selectedCollection === "latest") {
+    activeFilter.textContent = "✦ Neu hinzugefügt – die neuesten Editorials zuerst.";
 
   } else if (selectedCollection === "video") {
     activeFilter.textContent =
@@ -1384,13 +1409,22 @@ function createCard(item,index) {
   const number = document.createElement("div");
   number.className = "number";
   number.textContent =
-    "EDITORIAL " + String(index).padStart(3,"0");
+    "EDITORIAL " + String(index).padStart(3,"0") +
+    (selectedCollection === "latest" && !normalize(search.value) && item.series ? " · " + item.series : "");
 
   const title = document.createElement("h3");
   title.textContent =
     item.title || item.series || "Editorial";
 
   body.append(number,title);
+
+  const date = addedAt(item);
+  if (date !== null && date <= Date.now() && Date.now() - date < 30 * 86400000) {
+    const badge = document.createElement("div");
+    badge.className = "video-badge";
+    badge.textContent = "✦ NEW";
+    body.appendChild(badge);
+  }
 
   if (hasVideoPrompt(item)) {
     const badge = document.createElement("div");
@@ -1464,7 +1498,8 @@ function createCard(item,index) {
 /* SERIEN ANZEIGEN */
 
 function appendEditorials(items) {
-  const groups = groupBySeries(items);
+  const latest = selectedCollection === "latest" && !normalize(search.value);
+  const groups = latest ? new Map([["✦ Neu hinzugefügt",items]]) : groupBySeries(items);
 
   groups.forEach((seriesItems,seriesName) => {
     let section = [...content.children].find(
@@ -1565,7 +1600,9 @@ function resetAndRender() {
   visibleCount = 0;
 
   if (filteredItems.length === 0) {
-    if (
+    if (selectedCollection === "latest" && !search.value.trim()) {
+      showStatus("Noch keine Editorials mit einem Ergänzungsdatum. Über «Alle Editorials» findest du weiterhin die gesamte Bibliothek.");
+    } else if (
       selectedCollection === "video" &&
       !search.value.trim()
     ) {
