@@ -570,6 +570,11 @@ footer p {
     transform:none;
   }
 }
+/* Session preference */
+.remember-session { display:flex; align-items:flex-start; gap:10px; text-align:left; padding:4px 2px 8px; }
+.auth-form .remember-session input { appearance:auto; width:20px; height:20px; flex:0 0 20px; margin:1px 0 0; accent-color:#79508c; cursor:pointer; }
+.remember-session strong { display:block; font-size:15px; line-height:1.35; }
+.remember-session small { display:block; font-size:12px; line-height:1.4; opacity:.76; }
 </style>
 
 <link rel="manifest" href="./epl-manifest.webmanifest">
@@ -682,6 +687,10 @@ footer p {
         required
       >
 
+      <label class="remember-session">
+        <input id="remember-session" type="checkbox" checked>
+        <span><strong>Angemeldet bleiben</strong><small>Auf diesem Gerät. Nicht auf öffentlichen oder gemeinsam genutzten Geräten auswählen.</small></span>
+      </label>
       <button class="button" type="submit">
         LIBRARY ÖFFNEN →
       </button>
@@ -887,6 +896,7 @@ footer p {
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="epl-auth.js"></script>
 
 <script>
 "use strict";
@@ -899,11 +909,9 @@ const initialAuthHash = new URLSearchParams(initialAuthURL.hash.replace(/^#/, ""
 const initialAuthCallback = ["type","code","access_token","refresh_token","error","error_description"].some(key => initialAuthURL.searchParams.has(key) || initialAuthHash.has(key));
 let recoveryInProgress = false;
 
-const supabaseClient = window.supabase.createClient(
-  "https://pcakhkkvpmcmimybjlav.supabase.co",
-  "sb_publishable_KetG0flqlo11oTV9dv51vw_rbmFZZky",
-  { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } }
-);
+const EPL_AUTH_URL = "https://pcakhkkvpmcmimybjlav.supabase.co";
+const EPL_AUTH_PUBLIC_KEY = "sb_publishable_KetG0flqlo11oTV9dv51vw_rbmFZZky";
+let supabaseClient = window.EPLAuth.createClient(window.supabase,EPL_AUTH_URL,EPL_AUTH_PUBLIC_KEY);
 
 const SITE_URL =
   "https://nyraamanda.github.io/editorialpromptslibrary/";
@@ -1101,6 +1109,7 @@ observeReveals();
 
 const loginForm =
   document.getElementById("login-form");
+document.getElementById("remember-session").checked = window.EPLAuth.mode() === "persistent";
 
 const recoveryForm =
   document.getElementById("recovery-form");
@@ -1204,6 +1213,21 @@ loginForm.addEventListener(
     const password =
       document.getElementById("login-password")
         .value;
+
+    try {
+      const previousMode = window.EPLAuth.mode();
+      const nextMode = window.EPLAuth.selectMode(document.getElementById("remember-session").checked);
+      if (nextMode !== previousMode) {
+        // Only switch storage when submitting a fresh login. Do not sign out
+        // any existing server session or alter other devices.
+        await supabaseClient.auth.stopAutoRefresh();
+        if (typeof supabaseClient.auth.dispose === "function") await supabaseClient.auth.dispose();
+        supabaseClient = window.EPLAuth.createClient(window.supabase,EPL_AUTH_URL,EPL_AUTH_PUBLIC_KEY);
+      }
+    } catch (storageError) {
+      loginMessage.textContent = "Die Sitzung kann in diesem Browser nicht gespeichert werden. Bitte prüfe die Browser-Einstellungen.";
+      return;
+    }
 
     const { error } =
       await supabaseClient.auth.signInWithPassword({

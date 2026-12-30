@@ -516,6 +516,7 @@ Zugang wird überprüft …
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="epl-auth.js"></script>
 
 <script>
 "use strict";
@@ -967,11 +968,7 @@ async function verifyAccess() {
     return;
   }
 
-  client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } }
-  );
+  client = window.EPLAuth.createClient(window.supabase,SUPABASE_URL,SUPABASE_KEY);
 
   try {
     // getUser checks with the Auth server. No private content is displayed
@@ -1954,7 +1951,7 @@ loadMoreButton.addEventListener(
 document.getElementById("logout-button")
   .addEventListener("click",async () => {
     try {
-      await client.auth.signOut();
+      await client.auth.signOut({scope:"local"});
     } finally {
       redirectToLogin();
     }

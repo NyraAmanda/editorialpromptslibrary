@@ -376,6 +376,7 @@ Die Bildtitel müssen innerhalb einer Serie eindeutig sein.
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="epl-auth.js"></script>
 
 <script>
 "use strict";
@@ -455,10 +456,7 @@ async function checkAdmin() {
     return;
   }
 
-  db = window.supabase.createClient(
-    URL_SUPABASE,
-    KEY_SUPABASE
-  );
+  db = window.EPLAuth.createClient(window.supabase,URL_SUPABASE,KEY_SUPABASE);
 
   try {
     const {data:userData,error:userError} =

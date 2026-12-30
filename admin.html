@@ -412,6 +412,7 @@ WEITERE ANZEIGEN
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="epl-auth.js"></script>
 
 <script>
 "use strict";
@@ -435,7 +436,7 @@ let homePreviews = [];
 let homeBusy = false;
   
 if (window.supabase) {
-  db = window.supabase.createClient(URL_SUPABASE, KEY_SUPABASE);
+  db = window.EPLAuth.createClient(window.supabase,URL_SUPABASE,KEY_SUPABASE);
 } else {
   $("message").textContent = "Supabase konnte nicht geladen werden.";
 }
@@ -1964,7 +1965,7 @@ $("bulk-stop").addEventListener("click", () => {
 });
 
 $("logout").addEventListener("click", async () => {
-  await db.auth.signOut();
+  await db.auth.signOut({scope:"local"});
   location.replace("index.html#login");
 });
 
