@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EPL: Auge und Kamera auf lila Grund">
+  <defs>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a588c7"/><stop offset=".53" stop-color="#80579c"/><stop offset="1" stop-color="#533367"/></linearGradient>
+    <radialGradient id="glow" cx=".2" cy=".15" r=".95"><stop stop-color="#e8d3f5" stop-opacity=".25"/><stop offset="1" stop-color="#e8d3f5" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#violet)" d="M0 0h512v512H0z"/>
+  <path fill="url(#glow)" d="M0 0h512v512H0z"/>
+  <g fill="none" stroke="#fff7f2" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="15" d="M123 189h55l24-33h109l24 33h54c15 0 25 12 25 27v130c0 15-11 26-26 26H124c-15 0-26-11-26-26V216c0-15 10-27 25-27z"/>
+    <path stroke-width="13" d="M147 276c35-48 72-65 109-65s74 17 109 65c-35 48-72 65-109 65s-74-17-109-65z"/>
+    <circle cx="256" cy="276" r="31" stroke-width="12"/>
+    <path d="M364 212h22" stroke-width="9"/>
+  </g>
+  <circle cx="265" cy="266" r="7" fill="#fff7f2"/>
+  <path fill="#f5dcab" d="M256 105l6 12 13 6-13 6-6 13-6-13-13-6 13-6z"/>
+</svg>

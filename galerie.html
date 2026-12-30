@@ -416,6 +416,14 @@ footer {
 }
 @media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
 </style>
+
+<link rel="manifest" href="./epl-manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./epl-icon.svg">
+<link rel="apple-touch-icon" href="./epl-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EPL">
+<link rel="stylesheet" href="./epl-install.css">
+<script src="./epl-install.js" defer></script>
 </head>
 
 <body>
@@ -424,9 +432,10 @@ footer {
 <header>
 <nav>
 <a class="brand" href="index.html">NYRAAMANDA</a>
+<div class="epl-install-actions"><button type="button" class="epl-install-button" data-epl-install><img src="./epl-icon.svg" alt="" aria-hidden="true">EPL installieren</button>
 <button id="logout-button" class="logout" type="button">
 LOG OUT →
-</button>
+</button></div>
 </nav>
 
 <div class="hero">

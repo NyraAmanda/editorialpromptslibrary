@@ -1,0 +1,12 @@
+.epl-install-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.epl-install-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid #775095;background:#fff9fc;color:#603b7d;border-radius:100px;font:700 12px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.015em;text-transform:none;cursor:pointer;box-shadow:0 3px 9px #603b7d17;white-space:normal;text-align:center}
+.epl-install-button:hover{background:#603b7d;color:#fff}
+.epl-install-button:focus-visible,.epl-install-close:focus-visible{outline:3px solid #ac8bc7;outline-offset:3px}
+.epl-install-button img{width:26px;height:26px;border-radius:7px;flex:0 0 26px}
+.epl-install-dialog{border:1px solid #d4bce8;border-radius:18px;padding:25px;width:min(90vw,450px);color:#603b7d;background:#faf7fc;box-shadow:0 20px 80px #33243e55;white-space:normal;max-height:90vh;overflow:auto;font:400 15px/1.6 'DM Sans',Arial,sans-serif}
+.epl-install-dialog::backdrop{background:#2e203c80}
+.epl-install-dialog h2{font:600 27px/1.1 'Cormorant Garamond',Georgia,serif;margin:0 0 15px;letter-spacing:0;text-transform:none}
+.epl-install-dialog p{margin:0 0 12px;max-width:none;text-align:left;line-height:1.5;letter-spacing:0;font-size:14px}
+.epl-install-close{width:100%;border:0;border-radius:10px;color:white;background:#684583;padding:12px;cursor:pointer;font:700 14px 'DM Sans',Arial,sans-serif}
+@media(max-width:500px){.epl-install-actions{gap:7px}.epl-install-button{font-size:11px;padding:8px 12px}}
+@media(display-mode:standalone){.epl-install-button{display:none!important}}

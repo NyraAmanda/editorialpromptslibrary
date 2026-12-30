@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Editorial Prompt Library by NyraAmanda",
+  "short_name": "EPL",
+  "description": "Deine Editorial Prompt Library – Bilder und Prompts an einem Ort.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7fc",
+  "theme_color": "#80579c",
+  "icons": [
+    {"src":"./epl-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./epl-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},
+    {"src":"./epl-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
